@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicXpress - Select Payment Method</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .payment-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .payment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .payment-card.selected {
+            border-color: #2980b9;
+            background-color: #f0f8ff;
+        }
+        .btn-confirm {
+            background: linear-gradient(45deg, #2980b9, #6dd5fa);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="index.html">TicXpress</a>
+        </div>
+    </nav>
+    <div class="container">
+    <div class="payment-container text-center">
+        <div id="paymentStatusIcon">
+            <i class="fas fa-spinner fa-spin fa-3x text-primary mb-3"></i>
+        </div>
+        <h2 id="paymentStatusTitle">Processing Your Payment</h2>
+        <p class="lead" id="paymentStatusMessage">Please wait while we confirm your booking...</p>
+        
+        <div class="alert alert-info" id="timeoutAlert" style="display: none;">
+            <i class="fas fa-clock me-2"></i>
+            <strong>Time remaining:</strong> <span id="countdown">10:00</span> to complete payment
+        </div>
+        
+        <div class="booking-details mt-4">
+            <h5>Booking Details</h5>
+            <p><strong>Booking ID:</strong> <span id="bookingId">Loading...</span></p>
+            <p><strong>Event:</strong> <span id="eventName">Loading...</span></p>
+            <p><strong>Seats/Tickets:</strong> <span id="bookingSeats">Loading...</span></p>
+            <p><strong>Amount:</strong> $<span id="paymentAmount">0.00</span></p>
+            <p><strong>Status:</strong> <span class="badge bg-warning" id="statusBadge">Processing</span></p>
+            <p id="transactionInfo" style="display: none;"><strong>Transaction ID:</strong> <span id="transactionId"></span></p>
+        </div>
+        
+        <div class="mt-4" id="successActions" style="display: none;">
+            <a href="user_bookings.html" class="btn btn-primary me-2">
+                <i class="fas fa-ticket-alt me-2"></i>View My Bookings
+            </a>
+            <a href="Event_Details.html" class="btn btn-outline-primary">
+                <i class="fas fa-calendar me-2"></i>Find More Events
+            </a>
+        </div>
+        
+        <div class="mt-4" id="failedActions" style="display: none;">
+            <button class="btn btn-danger me-2" id="retryPayment">
+                <i class="fas fa-sync-alt me-2"></i>Retry Payment
+            </button>
+            <a href="Event_Details.html" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Events
+            </a>
+        </div>
+    </div>
+</div>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0">Select Payment Method</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Please complete payment within 10 minutes to confirm your booking.
+                        </div>
+
+                        <div class="row g-4 mt-3">
+                            <div class="col-md-4">
+                                <div class="card payment-card h-100" data-method="wallet">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-wallet fa-3x text-primary mb-3"></i>
+                                        <h5>Wallet</h5>
+                                        <p class="text-muted">Pay using your TicXpress wallet balance</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card payment-card h-100" data-method="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-credit-card fa-3x text-primary mb-3"></i>
+                                        <h5>Credit/Debit Card</h5>
+                                        <p class="text-muted">Secure card payment</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card payment-card h-100" data-method="manual">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-money-bill-wave fa-3x text-primary mb-3"></i>
+                                        <h5>Manual Payment</h5>
+                                        <p class="text-muted">Bank transfer or cash</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">Total Amount:</h5>
+                                <h4 class="mb-0 text-primary">$<span id="totalAmount">0.00</span></h4>
+                            </div>
+                            
+                            <input type="hidden" id="paymentMethod" name="paymentMethod">
+                            <button id="confirmPayment" class="btn btn-confirm btn-lg w-100 text-white" disabled>
+                                <i class="fas fa-lock me-2"></i>Confirm Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+         document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('booking_id');
+        const paymentId = urlParams.get('payment_id');
+        
+        if (!bookingId) {
+            window.location.href = 'Event_Details.html';
+            return;
+        }
+        
+        // Load booking details
+        const bookingDetails = JSON.parse(sessionStorage.getItem('booking_details'));
+        if (bookingDetails) {
+            document.getElementById('eventName').textContent = bookingDetails.event_name;
+            document.getElementById('bookingSeats').textContent = 
+                bookingDetails.selected_seats.length > 0 ? 
+                bookingDetails.selected_seats.join(', ') : 
+                bookingDetails.ticket_count + ' General Admission';
+            document.getElementById('paymentAmount').textContent = bookingDetails.total_amount;
+        }
+        
+        document.getElementById('bookingId').textContent = bookingId;
+        
+        // Start countdown timer (10 minutes)
+        let minutes = 9;
+        let seconds = 59;
+        const countdownElement = document.getElementById('countdown');
+        const countdownInterval = setInterval(() => {
+            countdownElement.textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (seconds === 0) {
+                if (minutes === 0) {
+                    clearInterval(countdownInterval);
+                    return;
+                }
+                minutes--;
+                seconds = 59;
+            } else {
+                seconds--;
+            }
+        }, 1000);
+        
+        // Show timeout alert
+        document.getElementById('timeoutAlert').style.display = 'block';
+        
+        // Check payment status periodically
+        const checkPaymentStatus = () => {
+            fetch(`payment_status.php?booking_id=${bookingId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const payment = data.payment;
+                        const statusIcon = document.getElementById('paymentStatusIcon');
+                        const statusTitle = document.getElementById('paymentStatusTitle');
+                        const statusMessage = document.getElementById('paymentStatusMessage');
+                        const statusBadge = document.getElementById('statusBadge');
+                        const transactionInfo = document.getElementById('transactionInfo');
+                        
+                        if (payment.booking_status === 'confirmed') {
+                            // Payment successful
+                            clearInterval(statusInterval);
+                            clearInterval(countdownInterval);
+                            
+                            statusIcon.innerHTML = '<i class="fas fa-check-circle fa-3x text-success mb-3"></i>';
+                            statusTitle.textContent = 'Booking Confirmed!';
+                            statusMessage.textContent = 'Your tickets have been successfully booked.';
+                            statusBadge.className = 'badge bg-success';
+                            statusBadge.textContent = 'Confirmed';
+                            
+                            document.getElementById('transactionId').textContent = payment.transaction_id;
+                            transactionInfo.style.display = 'block';
+                            document.getElementById('timeoutAlert').style.display = 'none';
+                            document.getElementById('successActions').style.display = 'block';
+                            
+                            // Clear session storage
+                            sessionStorage.removeItem('booking_details');
+                            sessionStorage.removeItem('booking_id');
+                            sessionStorage.removeItem('payment_amount');
+                        } 
+                        else if (payment.booking_status === 'cancelled' || data.is_expired) {
+                            // Payment failed or expired
+                            clearInterval(statusInterval);
+                            clearInterval(countdownInterval);
+                            
+                            statusIcon.innerHTML = '<i class="fas fa-times-circle fa-3x text-danger mb-3"></i>';
+                            statusTitle.textContent = 'Booking Expired';
+                            statusMessage.textContent = 'Your booking was not confirmed in time. Please try again.';
+                            statusBadge.className = 'badge bg-danger';
+                            statusBadge.textContent = 'Expired';
+                            
+                            document.getElementById('timeoutAlert').style.display = 'none';
+                            document.getElementById('failedActions').style.display = 'block';
+                        }
+                        // Else continue waiting (status remains pending)
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking payment status:', error);
+                });
+        };
+        
+        // Check immediately and then every 5 seconds
+        checkPaymentStatus();
+        const statusInterval = setInterval(checkPaymentStatus, 5000);
+        
+        // Retry payment button
+        document.getElementById('retryPayment').addEventListener('click', function() {
+            window.location.href = 'payment_methods.html';
+        });
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            clearInterval(statusInterval);
+            clearInterval(countdownInterval);
+        });
+    });
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get booking details from session storage
+            const bookingDetails = JSON.parse(sessionStorage.getItem('booking_details'));
+            if (!bookingDetails) {
+                window.location.href = 'Event_Details.html';
+                return;
+            }
+
+            // Display total amount
+            document.getElementById('totalAmount').textContent = bookingDetails.total_amount;
+
+            // Payment method selection
+            const paymentCards = document.querySelectorAll('.payment-card');
+            const confirmBtn = document.getElementById('confirmPayment');
+            const paymentMethodInput = document.getElementById('paymentMethod');
+
+            paymentCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    paymentCards.forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    paymentMethodInput.value = this.dataset.method;
+                    confirmBtn.disabled = false;
+                });
+            });
+
+           confirmBtn.addEventListener('click', function() {
+    if (!paymentMethodInput.value) {
+        alert('Please select a payment method');
+        return;
+    }
+
+    // Show loading state
+    confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processing...';
+    confirmBtn.disabled = true;
+
+    // Get all necessary data
+    const bookingDetails = JSON.parse(sessionStorage.getItem('booking_details'));
+    const bookingId = sessionStorage.getItem('booking_id');
+    
+    if (!bookingId || !bookingDetails) {
+        alert('Booking information missing. Please start over.');
+        window.location.href = 'Event_Details.html';
+        return;
+    }
+
+    // Prepare payment data
+    const paymentData = {
+        booking_id: bookingId,
+        payment_method: paymentMethodInput.value,
+        amount: parseFloat(bookingDetails.total_amount),
+        event_id: bookingDetails.event_id,
+        seat_numbers: bookingDetails.selected_seats || []
+    };
+
+    // Process payment
+    fetch('process_payment.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(paymentData)
+    })
+    .then(async response => {
+        // First check if the response is JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            const text = await response.text();
+            throw new Error(`Invalid response: ${text.substring(0, 100)}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (!data.success) {
+            throw new Error(data.message || 'Payment failed');
+        }
+        
+        // Store payment ID in session for the status page
+        sessionStorage.setItem('payment_id', data.payment_id);
+        
+        // Redirect to payment status page
+window.location.href = `payment_status.html?booking_id=${data.booking_id}&payment_id=${data.payment_id}`;
+    })
+    .catch(error => {
+        console.error('Payment error:', error);
+        
+        // Show more detailed error message
+        let errorMsg = error.message;
+        if (error.message.includes('<br') || error.message.includes('<fo')) {
+            errorMsg = 'Server returned invalid response. Please check server logs.';
+        }
+        
+        alert(`Payment failed: ${errorMsg}`);
+        confirmBtn.innerHTML = '<i class="fas fa-lock me-2"></i>Confirm Payment';
+        confirmBtn.disabled = false;
+    });
+});
+        });
+    </script>
+</body>
+</html>
